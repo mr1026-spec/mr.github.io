@@ -3,158 +3,392 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Album</title>
+    <!-- 検索エンジンにインデックスさせないための指定 -->
+    <meta name="robots" content="noindex, nofollow">
+    <title>2026 Memories</title>
+
+    <!-- Google Fonts 事前接続と読み込み（必要ウェイトのみに絞り軽量化） -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Klee+One:wght@400;600&family=Shippori+Mincho:wght@400;600&family=Zen+Maru+Gothic:wght@400;500&display=swap" rel="stylesheet">
+
     <style>
-        body { 
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Sans", "Yu Gothic", sans-serif; 
-            background: #f7f5f0; 
-            margin: 0; 
-            padding: 40px 20px;
-            display: flex; 
-            justify-content: center; 
-            align-items: center; 
-            min-height: 100vh; 
+        :root {
+            --bg-color: #f6f3ec;
+            --card-bg: #ffffff;
+            --text-main: #2e2a27;
+            --text-sub: #7a736b;
+            --accent: #b89f86;
+            --border-soft: #e8e1d7;
         }
-        
-        /* パスワード入力画面 */
-        .auth-container { 
-            background: #fff; 
-            padding: 40px 30px; 
-            border-radius: 12px; 
-            box-shadow: 0 10px 25px rgba(0,0,0,0.05); 
-            text-align: center; 
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: "Zen Maru Gothic", -apple-system, BlinkMacSystemFont, "Hiragino Sans", sans-serif;
+            background: radial-gradient(circle at top, #fbf9f5 0%, var(--bg-color) 100%);
+            color: var(--text-main);
+            margin: 0;
+            padding: 32px 18px;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            min-height: 100svh;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* パスワード入力画面（margin: auto で画面サイズに関わらず安全に中央配置） */
+        .auth-container {
+            margin: auto;
+            background: rgba(255, 255, 255, 0.96);
+            padding: 44px 28px;
+            border-radius: 16px;
+            box-shadow: 0 12px 32px rgba(46, 42, 39, 0.06);
+            border: 1px solid var(--border-soft);
+            text-align: center;
             width: 100%;
-            max-width: 320px; 
+            max-width: 340px;
+            transition: opacity 0.4s ease, transform 0.4s ease;
         }
-        input { padding: 10px 12px; width: 85%; margin-bottom: 15px; border: 1px solid #ddd; border-radius: 6px; font-size: 1rem; outline: none; }
-        button { padding: 10px 20px; background: #333; color: #fff; border: none; border-radius: 6px; cursor: pointer; font-size: 0.95rem; transition: background 0.2s; }
-        button:hover { background: #555; }
-        .error { color: #e74c3c; font-size: 0.85rem; margin-top: 10px; }
+
+        .auth-container.is-hiding {
+            opacity: 0;
+            transform: translateY(-10px);
+        }
+
+        .auth-sub {
+            font-family: "Shippori Mincho", serif;
+            font-size: 0.78rem;
+            letter-spacing: 2.5px;
+            color: var(--accent);
+            margin-bottom: 8px;
+        }
+
+        .auth-container h2 {
+            font-family: "Shippori Mincho", serif;
+            font-size: 1.4rem;
+            font-weight: 600;
+            margin: 0 0 10px 0;
+            letter-spacing: 1px;
+        }
+
+        .auth-desc {
+            font-size: 0.85rem;
+            color: var(--text-sub);
+            margin: 0 0 24px 0;
+        }
+
+        input[type="password"] {
+            padding: 12px 14px;
+            width: 100%;
+            margin-bottom: 16px;
+            border: 1px solid #dcd5cb;
+            border-radius: 8px;
+            font-size: 1rem;
+            text-align: center;
+            letter-spacing: 3px;
+            outline: none;
+            background: #fcfbf9;
+            transition: border-color 0.2s;
+        }
+
+        input[type="password"]:focus {
+            border-color: var(--accent);
+        }
+
+        button.enter-btn {
+            width: 100%;
+            padding: 12px 20px;
+            background: var(--text-main);
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.95rem;
+            letter-spacing: 1.5px;
+            transition: background 0.2s, transform 0.1s;
+        }
+
+        button.enter-btn:active {
+            transform: scale(0.98);
+        }
+
+        .error {
+            color: #c0392b;
+            font-size: 0.82rem;
+            margin-top: 12px;
+            min-height: 1.2em;
+        }
 
         /* アルバム全体エリア */
-        #content { 
-            display: none; 
+        #content {
+            display: none;
+            opacity: 0;
             width: 100%;
-            max-width: 540px; 
+            max-width: 500px;
+            margin: 0 auto;
+            transition: opacity 0.8s ease;
+        }
+
+        #content.is-shown {
+            opacity: 1;
         }
 
         .album-header {
             text-align: center;
-            margin-bottom: 35px;
+            padding: 16px 0 36px;
         }
-        .album-header h2 {
-            font-size: 1.5rem;
-            color: #2c2c2c;
-            letter-spacing: 2px;
+
+        .album-period {
+            font-family: "Shippori Mincho", serif;
+            font-size: 0.78rem;
+            letter-spacing: 3px;
+            color: var(--accent);
             margin-bottom: 8px;
         }
+
+        .album-header h2 {
+            font-family: "Shippori Mincho", serif;
+            font-size: 1.7rem;
+            font-weight: 600;
+            letter-spacing: 2px;
+            margin: 0 0 12px 0;
+        }
+
         .album-header p {
-            color: #777;
-            font-size: 0.9rem;
+            font-family: "Klee One", serif;
+            color: var(--text-sub);
+            font-size: 0.95rem;
+            line-height: 1.9;
             margin: 0;
         }
 
-        /* 個別の思い出カード */
-        .memory-card {
-            background: #fff;
-            border-radius: 12px;
-            overflow: hidden;
-            box-shadow: 0 6px 20px rgba(0,0,0,0.04);
-            margin-bottom: 35px;
-            border: 1px solid #eae6e1;
+        /* スクロール出現アニメーション */
+        .reveal {
+            opacity: 0;
+            transform: translateY(24px);
+            transition: opacity 0.7s ease-out, transform 0.7s ease-out;
         }
 
-        /* 横スライド（インスタ風カルーセル）の設定 */
+        .reveal.is-visible {
+            opacity: 1;
+            transform: none;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .reveal {
+                opacity: 1;
+                transform: none;
+                transition: none;
+            }
+        }
+
+        /* 思い出カード */
+        .memory-card {
+            background: var(--card-bg);
+            border-radius: 14px;
+            overflow: hidden;
+            box-shadow: 0 8px 24px rgba(46, 42, 39, 0.05);
+            margin-bottom: 40px;
+            border: 1px solid var(--border-soft);
+            padding: 12px 12px 0 12px;
+        }
+
         .carousel-wrapper {
             position: relative;
+            border-radius: 8px;
+            overflow: hidden;
+            background: #f0ece4;
         }
+
         .photo-slider {
             display: flex;
             overflow-x: auto;
             scroll-snap-type: x mandatory;
             -webkit-overflow-scrolling: touch;
-            scrollbar-width: none; /* Firefoxでスクロールバーを隠す */
+            scrollbar-width: none;
         }
+
         .photo-slider::-webkit-scrollbar {
-            display: none; /* Chrome/Safariでスクロールバーを隠す */
+            display: none;
         }
+
         .photo-slider img {
             width: 100%;
             flex-shrink: 0;
             scroll-snap-align: start;
             object-fit: cover;
-            aspect-ratio: 3 / 4; /* 写真の縦横比を統一（縦長がいい場合は 3 / 4 に変更） */
+            aspect-ratio: 3 / 4;
             display: block;
         }
-        /* 右上の「スワイプできます」バッジ */
-        .swipe-badge {
+
+        /* 右上の枚数バッジ */
+        .photo-counter {
             position: absolute;
-            top: 12px;
-            right: 12px;
-            background: rgba(0, 0, 0, 0.55);
+            top: 10px;
+            right: 10px;
+            background: rgba(30, 27, 24, 0.62);
+            -webkit-backdrop-filter: blur(4px);
+            backdrop-filter: blur(4px);
             color: #fff;
-            font-size: 0.75rem;
+            font-size: 0.72rem;
             padding: 4px 10px;
             border-radius: 20px;
             pointer-events: none;
-            letter-spacing: 0.5px;
+            letter-spacing: 1px;
+        }
+
+        /* ページネーションドット */
+        .carousel-dots {
+            display: flex;
+            justify-content: center;
+            gap: 6px;
+            padding: 10px 0 2px;
+        }
+
+        .carousel-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #d8d0c5;
+            transition: background 0.25s, transform 0.25s;
+        }
+
+        .carousel-dot.active {
+            background: var(--accent);
+            transform: scale(1.25);
         }
 
         .memory-info {
-            padding: 24px;
+            padding: 18px 14px 24px;
         }
+
         .memory-date {
+            font-family: "Shippori Mincho", serif;
             font-size: 0.8rem;
-            color: #999;
-            letter-spacing: 1.5px;
-            text-transform: uppercase;
+            color: var(--accent);
+            letter-spacing: 2px;
             display: block;
             margin-bottom: 6px;
         }
+
         .memory-title {
-            font-size: 1.15rem;
+            font-family: "Shippori Mincho", serif;
+            font-size: 1.2rem;
             font-weight: 600;
-            color: #333;
+            color: var(--text-main);
             margin: 0 0 10px 0;
         }
+
         .memory-text {
+            font-family: "Klee One", serif;
             font-size: 0.95rem;
-            color: #555;
-            line-height: 1.7;
+            color: #4f4a45;
+            line-height: 1.9;
             margin: 0;
         }
 
-        /* 最後の手紙メッセージのデザイン */
-        .letter-card {
-            background: #fffdf9; /* 少しクリーム色がかった紙の質感 */
-            border-radius: 12px;
-            padding: 36px 28px;
-            box-shadow: 0 6px 20px rgba(0,0,0,0.04);
-            border: 1px solid #e6dfd5;
-            margin-top: 50px;
-            margin-bottom: 40px;
-            position: relative;
+        /* 手紙セクション：封筒（未開封状態）と便箋（開封後） */
+        .letter-section {
+            margin: 48px 0 40px;
         }
-        .letter-header {
+
+        .envelope-card {
+            background: #fcfaf5;
+            border: 1px solid #dfd6c7;
+            border-radius: 14px;
+            padding: 42px 24px;
+            text-align: center;
+            box-shadow: 0 8px 24px rgba(46, 42, 39, 0.05);
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .envelope-card:active {
+            transform: scale(0.98);
+        }
+
+        .wax-seal {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background: #9e4747;
+            color: #fceee9;
+            font-family: "Shippori Mincho", serif;
+            font-size: 0.85rem;
+            letter-spacing: 1px;
+            margin-bottom: 16px;
+            box-shadow: 0 4px 12px rgba(158, 71, 71, 0.3);
+        }
+
+        .envelope-title {
+            font-family: "Shippori Mincho", serif;
             font-size: 1.05rem;
+            margin: 0 0 6px 0;
+            color: var(--text-main);
+        }
+
+        .envelope-hint {
+            font-size: 0.8rem;
+            color: var(--text-sub);
+            margin: 0;
+        }
+
+        .letter-card {
+            display: none;
+            opacity: 0;
+            transform: translateY(12px);
+            background: #fffdf8;
+            border-radius: 12px;
+            padding: 36px 26px;
+            box-shadow: 0 8px 28px rgba(46, 42, 39, 0.06);
+            border: 1px solid #e4dbce;
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+
+        .letter-card.is-open {
+            opacity: 1;
+            transform: none;
+        }
+
+        .letter-header {
+            font-family: "Shippori Mincho", serif;
+            font-size: 1.1rem;
             font-weight: 600;
-            color: #333;
-            margin-bottom: 20px;
+            color: var(--text-main);
+            margin-bottom: 22px;
             letter-spacing: 1px;
         }
+
         .letter-body {
-            font-family: "Hiragino Mincho ProN", "Yu Mincho", serif; /* 明朝体で手紙らしさを演出 */
-            font-size: 0.95rem;
-            color: #444;
-            line-height: 2.1;
-            white-space: pre-wrap; /* 改行をそのまま反映させる */
+            font-family: "Shippori Mincho", serif;
+            font-size: 0.96rem;
+            color: #3d3834;
+            line-height: 2.15;
+            white-space: pre-wrap;
         }
+
         .letter-footer {
-            font-family: "Hiragino Mincho ProN", "Yu Mincho", serif;
+            font-family: "Shippori Mincho", serif;
             text-align: right;
-            margin-top: 28px;
-            font-size: 0.95rem;
-            color: #444;
+            margin-top: 32px;
+            font-size: 0.92rem;
+            color: #554f49;
+            line-height: 1.8;
+        }
+
+        .closing-note {
+            text-align: center;
+            font-family: "Shippori Mincho", serif;
+            font-size: 0.78rem;
+            color: #a39b90;
+            margin-top: 32px;
+            letter-spacing: 2px;
         }
     </style>
 </head>
@@ -162,143 +396,242 @@
 
     <!-- パスワード入力画面 -->
     <div class="auth-container" id="auth-box">
+        <div class="auth-sub">2026 MEMORIES</div>
         <h2>2026年ありがとう</h2>
-        <p style="font-size: 0.85rem; color: #666; margin-bottom: 20px;">パスワードを入力してください</p>
-        <input type="password" id="password-input" placeholder="Password">
-        <br>
-        <button onclick="checkPassword()">Enter</button>
+        <p class="auth-desc">パスワードを入力してください</p>
+        <input type="password" id="password-input" inputmode="numeric" placeholder="Password" autocomplete="off">
+        <button type="button" class="enter-btn" onclick="checkPassword()">Enter</button>
         <div class="error" id="error-message"></div>
     </div>
 
-    <!-- パスワード正解後に表示されるアルバムの中身 -->
+    <!-- アルバム本体 -->
     <div id="content">
-        <div class="album-header">
-            <h2>Album</h2>
-            <p>いつもありがとう!<br>来年もよろしく！</p>
+        <div class="album-header reveal">
+            <div class="album-period">2026.07.11 — 2026.12</div>
+            <h2>Album 2026</h2>
+            <p>いつもありがとう！<br>これからもよろしくね</p>
         </div>
-        <div class="memory-card">
+
+        <!-- 思い出1：あべのハルカス（ファーストビューの1枚目は遅延読み込みなし） -->
+        <div class="memory-card reveal">
             <div class="carousel-wrapper">
-                <span class="swipe-badge">Swipe →</span>
                 <div class="photo-slider">
-                    <img src="IMG_2133 (1).jpg" alt="思い出の写真2">
-                    <img src="IMG_2122 (1).jpg" alt="思い出の写真2">
-                    <img src="IMG_2125 (1).jpg" alt="思い出の写真2">
+                    <img src="IMG_2133 (1).jpg" alt="あべのハルカスの写真1">
+                    <img src="IMG_2122 (1).jpg" alt="あべのハルカスの写真2" loading="lazy">
+                    <img src="IMG_2125 (1).jpg" alt="あべのハルカスの写真3" loading="lazy">
                 </div>
             </div>
             <div class="memory-info">
-                <span class="memory-date">2026.7.23</span>
+                <span class="memory-date">2026.07.23</span>
                 <h3 class="memory-title">あべのハルカス</h3>
-                <p class="memory-text">夜景綺麗やった<br>かき氷も美味しかった<br>
-                </p>
+                <p class="memory-text">夜景めっちゃ綺麗やった<br>かき氷も美味しかったし、実はちょっとだけ緊張してたのも思い出</p>
             </div>
         </div>
-        <div class="memory-card">
+
+        <!-- 思い出2：トイ・ストーリー5 -->
+        <div class="memory-card reveal">
             <div class="carousel-wrapper">
                 <div class="photo-slider">
-                    <img src="IMG_2247 (1).jpg" alt="思い出の写真2">
-                    <img src="IMG_2245 (1).jpg" alt="思い出の写真2">
-                    <img src="IMG_2244 (1).jpg" alt="思い出の写真2">
+                    <img src="IMG_2247 (1).jpg" alt="トイ・ストーリー5の写真1" loading="lazy">
+                    <img src="IMG_2245 (1).jpg" alt="トイ・ストーリー5の写真2" loading="lazy">
+                    <img src="IMG_2244 (1).jpg" alt="トイ・ストーリー5の写真3" loading="lazy">
                 </div>
             </div>
             <div class="memory-info">
-                <span class="memory-date">2026.7.30</span>
+                <span class="memory-date">2026.07.30</span>
                 <h3 class="memory-title">トイ・ストーリー5</h3>
-                <p class="memory-text">トイ・ストーリーおもしろかった<br>ちいかわは記憶にないです。
-                </p>
+                <p class="memory-text">トイ・ストーリー面白かった！<br>（ちいかわは記憶にないです。）</p>
             </div>
         </div>
-        <div class="memory-card">
+
+        <!-- 思い出3：海遊館 -->
+        <div class="memory-card reveal">
             <div class="carousel-wrapper">
                 <div class="photo-slider">
-                    <img src="IMG_2294 (1).jpg" alt="思い出の写真1-2">
-                    <img src="IMG_2290 (1).jpg" alt="思い出の写真1-2">
-                    <img src="IMG_2334 (1).jpg" alt="思い出の写真1-2">
+                    <img src="IMG_2294 (1).jpg" alt="海遊館の写真1" loading="lazy">
+                    <img src="IMG_2290 (1).jpg" alt="海遊館の写真2" loading="lazy">
+                    <img src="IMG_2334 (1).jpg" alt="海遊館の写真3" loading="lazy">
                 </div>
             </div>
             <div class="memory-info">
-                <span class="memory-date">2026.8.5</span>
+                <span class="memory-date">2026.08.05</span>
                 <h3 class="memory-title">海遊館</h3>
-                <p class="memory-text">一緒に食べたたこ焼き赤かった。<br>ありがとうございました。</p>
+                <p class="memory-text">一緒に赤いたこ焼き食べた<br>暑い日やったけど一緒に行けて楽しかった<br></p>
             </div>
         </div>
-        <div class="memory-card">
+
+        <!-- 思い出4：淡路島 -->
+        <div class="memory-card reveal">
             <div class="carousel-wrapper">
                 <div class="photo-slider">
-                    <img src="IMG_3402 (1).jpg" alt="思い出の写真1-1">
-                    <img src="IMG_3403 (1).jpg" alt="思い出の写真1-2">
-                    <img src="IMG_3404 (1).jpg" alt="思い出の写真1-2">
-                    <img src="IMG_3405 (1).jpg" alt="思い出の写真1-2">
-                    <img src="IMG_3406 (1).jpg" alt="思い出の写真1-2">
+                    <img src="IMG_3402 (1).jpg" alt="淡路島の写真1" loading="lazy">
+                    <img src="IMG_3403 (1).jpg" alt="淡路島の写真2" loading="lazy">
+                    <img src="IMG_3404 (1).jpg" alt="淡路島の写真3" loading="lazy">
+                    <img src="IMG_3405 (1).jpg" alt="淡路島の写真4" loading="lazy">
+                    <img src="IMG_3406 (1).jpg" alt="淡路島の写真5" loading="lazy">
                 </div>
             </div>
             <div class="memory-info">
-                <span class="memory-date">2026.8.25</span>
+                <span class="memory-date">2026.08.25</span>
                 <h3 class="memory-title">淡路島</h3>
-                <p class="memory-text">初めてのドライブ<br>駐車慣れるまで怖い</p>
+                <p class="memory-text">初めてのドライブ！<br>駐車慣れるまで怖かったけど、隣にいてくれたおかげで楽しかった</p>
             </div>
         </div>
-
-        <!-- 1つ目の思い出カード（複数枚スライド対応） -->
-        <div class="memory-card">
+        <!-- 思い出4：東京 -->
+        <div class="memory-card reveal">
             <div class="carousel-wrapper">
-                <!-- 右上の案内表示（1枚だけのカードにはこの行を消してください） -->
-                <span class="swipe-badge">Swipe →</span>
-                
-                <!-- この中に img タグを並べると横にスライドできます -->
                 <div class="photo-slider">
-                    <img src="IMG_3402.jpg" alt="思い出の写真1-1">
-                    <img src="IMG_3403.jpg" alt="思い出の写真1-2">
-                    <img src="IMG_3404.jpg" alt="思い出の写真1-2">
-                    <img src="IMG_3405.jpg" alt="思い出の写真1-2">
-                    <img src="IMG_3406.jpg" alt="思い出の写真1-2">
-                    <!-- 3枚目を入れる場合は下に <img src="ファイル名.jpg" alt=""> を追加 -->
+                    <img src="IMG_3402 (1).jpg" alt="淡路島の写真1" loading="lazy">
+                    <img src="IMG_3403 (1).jpg" alt="淡路島の写真2" loading="lazy">
+                    <img src="IMG_3404 (1).jpg" alt="淡路島の写真3" loading="lazy">
+                    <img src="IMG_3405 (1).jpg" alt="淡路島の写真4" loading="lazy">
+                    <img src="IMG_3406 (1).jpg" alt="淡路島の写真5" loading="lazy">
                 </div>
             </div>
             <div class="memory-info">
-                <span class="memory-date">2026.11.11</span>
-                <h3 class="memory-title">はじまりの場所</h3>
-                <p class="memory-text">ここに当時のエモい思い出や、心に残っているセリフなどを自由に書き込めます。横にスライドすると他の写真も見られます。</p>
+                <span class="memory-date">2026.09.15 - 17</span>
+                <h3 class="memory-title">東京・横浜</h3>
+                <p class="memory-text">初めての旅行！<br>薫子と旅行行けたのはまじで良かった。<br>またいろんなとこ行こー</p>
             </div>
         </div>
-
-        <!-- 2つ目の思い出カード（1枚だけ表示するパターン） -->
-        <div class="memory-card">
+        <!-- 思い出4：琵琶湖 -->
+        <div class="memory-card reveal">
             <div class="carousel-wrapper">
                 <div class="photo-slider">
-                    <img src="IMG_2122.jpg" alt="思い出の写真2">
+                    <img src="IMG_3402 (1).jpg" alt="淡路島の写真1" loading="lazy">
+                    <img src="IMG_3403 (1).jpg" alt="淡路島の写真2" loading="lazy">
+                    <img src="IMG_3404 (1).jpg" alt="淡路島の写真3" loading="lazy">
+                    <img src="IMG_3405 (1).jpg" alt="淡路島の写真4" loading="lazy">
+                    <img src="IMG_3406 (1).jpg" alt="淡路島の写真5" loading="lazy">
                 </div>
             </div>
             <div class="memory-info">
-                <span class="memory-date">2026.7.23</span>
-                <h3 class="memory-title">写真のタイトル</h3>
-                <p class="memory-text">ここに2つ目の思い出の詳細を書きます。</p>
+                <span class="memory-date">2026.11.9</span>
+                <h3 class="memory-title">琵琶湖</h3>
+                <p class="memory-text">初めての旅行！<br>薫子と旅行行けたのはまじで良かった。<br>またいろんなとこ行こー</p>
             </div>
         </div>
 
-        <!-- 最後の手紙セクション -->
-        <div class="letter-card">
-            <div class="letter-header">〇〇へ</div>
-            <div class="letter-body">お誕生日おめでとう！
-こうしてこれまでの写真を振り返ってみると、本当にたくさんの場所に行って、いろんな思い出を作ってきたね。
 
-いつも隣で笑ってくれてありがとう。
-これからも一緒に楽しい時間を重ねていこうね。
+        <!-- 最後の手紙セクション（タップで開封） -->
+        <div class="letter-section reveal">
+            <div class="envelope-card" id="envelope-box" onclick="openLetter()">
+                <div class="wax-seal">Open</div>
+                <p class="envelope-title">最後に、少しだけ手紙を書きました</p>
+                <p class="envelope-hint">ここをタップして開く</p>
+            </div>
 
-素敵な一年になりますように。</div>
-            <div class="letter-footer">2026.11.13<br>〇〇より</div>
+            <div class="letter-card" id="letter-box">
+                <div class="letter-header">〇〇へ</div>
+                <div class="letter-body">2026年ももうすぐ終わりだね。
+こうして写真を振り返ってみると、この一年で本当にいろんな場所に行って、たくさんの思い出を作ってきたなと改めて実感します。
+
+緊張したハルカスも、初めてのドライブも、何気ない時間も、〇〇が隣で笑ってくれていたから全部が特別な思い出になりました。
+
+いつも本当にありがとう。
+2027年も、もっとたくさんの場所に行って、一緒に楽しい時間を重ねていこうね。</div>
+                <div class="letter-footer">2026.12<br>〇〇より</div>
+            </div>
         </div>
+
+        <div class="closing-note">THANK YOU FOR 2026</div>
     </div>
 
     <script>
         const correctPassword = "2026";
+        const passwordInput = document.getElementById("password-input");
+
+        // キーボードのEnterキーでも送信できるようにする
+        passwordInput.addEventListener("keydown", function (e) {
+            if (e.key === "Enter") {
+                checkPassword();
+            }
+        });
 
         function checkPassword() {
-            const inputVal = document.getElementById("password-input").value;
+            const inputVal = passwordInput.value.trim();
             if (inputVal === correctPassword) {
-                document.getElementById("auth-box").style.display = "none";
-                document.getElementById("content").style.display = "block";
+                const authBox = document.getElementById("auth-box");
+                const content = document.getElementById("content");
+
+                authBox.classList.add("is-hiding");
+                setTimeout(function () {
+                    authBox.style.display = "none";
+                    content.style.display = "block";
+                    requestAnimationFrame(function () {
+                        content.classList.add("is-shown");
+                        initAlbumFeatures();
+                    });
+                }, 400);
             } else {
                 document.getElementById("error-message").innerText = "パスワードが違います";
+            }
+        }
+
+        function openLetter() {
+            const envelope = document.getElementById("envelope-box");
+            const letter = document.getElementById("letter-box");
+            envelope.style.display = "none";
+            letter.style.display = "block";
+            requestAnimationFrame(function () {
+                letter.classList.add("is-open");
+            });
+        }
+
+        function initAlbumFeatures() {
+            // 1. 複数枚スライドがあるカードに自動で「1 / 3」表示とドットを付ける
+            document.querySelectorAll(".carousel-wrapper").forEach(function (wrapper) {
+                const slider = wrapper.querySelector(".photo-slider");
+                const images = slider.querySelectorAll("img");
+                if (images.length <= 1) return;
+
+                const counter = document.createElement("span");
+                counter.className = "photo-counter";
+                counter.innerText = "1 / " + images.length;
+                wrapper.appendChild(counter);
+
+                const dotsContainer = document.createElement("div");
+                dotsContainer.className = "carousel-dots";
+                const dots = [];
+                for (let i = 0; i < images.length; i++) {
+                    const dot = document.createElement("span");
+                    dot.className = i === 0 ? "carousel-dot active" : "carousel-dot";
+                    dotsContainer.appendChild(dot);
+                    dots.push(dot);
+                }
+                wrapper.parentNode.insertBefore(dotsContainer, wrapper.nextSibling);
+
+                slider.addEventListener("scroll", function () {
+                    const width = slider.clientWidth;
+                    if (width === 0) return;
+                    const rawIndex = Math.round(slider.scrollLeft / width);
+                    const index = Math.min(Math.max(rawIndex, 0), images.length - 1);
+                    counter.innerText = (index + 1) + " / " + images.length;
+                    dots.forEach(function (d, i) {
+                        d.classList.toggle("active", i === index);
+                    });
+                }, { passive: true });
+            });
+
+            // 2. スクロールに合わせてカードをふわっと表示する
+            const revealEls = document.querySelectorAll(".reveal");
+            if ("IntersectionObserver" in window) {
+                const observer = new IntersectionObserver(function (entries, obs) {
+                    entries.forEach(function (entry) {
+                        if (entry.isIntersecting) {
+                            entry.target.classList.add("is-visible");
+                            obs.unobserve(entry.target);
+                        }
+                    });
+                }, { threshold: 0.12 });
+
+                revealEls.forEach(function (el) {
+                    observer.observe(el);
+                });
+            } else {
+                revealEls.forEach(function (el) {
+                    el.classList.add("is-visible");
+                });
             }
         }
     </script>
